@@ -6,7 +6,8 @@ import { BANCO, POSTS } from "@/data/posts";
 /** Pasta onde fica o material de cada post: material/<id-do-post>/arquivo.ext */
 export const MATERIAL_DIR = path.join(/*turbopackIgnore: true*/ process.cwd(), "material");
 
-export type Arquivo = { nome: string; tamanho: number; tipo: "imagem" | "video" | "outro" };
+/** thumb = miniatura .jpg pronta; mp4 = prévia de vídeo leve pronta (ambas em material/<id>/.preview/) */
+export type Arquivo = { nome: string; tamanho: number; tipo: "imagem" | "video" | "outro"; thumb?: boolean; mp4?: boolean };
 export type MaterialPorPost = Record<string, Arquivo[]>;
 
 const IMG = new Set([".jpg", ".jpeg", ".png", ".webp", ".gif", ".avif"]);
@@ -28,6 +29,13 @@ export function tipoDe(nome: string): Arquivo["tipo"] {
 /** Pastas válidas: uma por post + o banco de imagens */
 export const PASTAS = [...POSTS.map((p) => p.id), BANCO.id];
 const IDS = new Set(PASTAS);
+
+/** Prévias geradas ficam numa pasta oculta ao lado do original */
+export const PREVIEW = ".preview";
+export function caminhoPreview(id: string, nome: string, tipo: "thumb" | "mp4") {
+  return path.join(/*turbopackIgnore: true*/ MATERIAL_DIR, id, PREVIEW, `${nome}.${tipo === "thumb" ? "jpg" : "mp4"}`);
+}
+const existe = (p: string) => fs.access(p).then(() => true, () => false);
 
 /** Só aceita ids de posts conhecidos e nomes de arquivo simples (sem ../ nem barras). */
 export function caminhoSeguro(id: string, nome?: string): string | null {
@@ -53,7 +61,12 @@ export async function listarMaterial(): Promise<MaterialPorPost> {
         await Promise.all(
           nomes.map(async (nome) => {
             const st = await fs.stat(path.join(/*turbopackIgnore: true*/ dir, nome));
-            return st.isFile() ? { nome, tamanho: st.size, tipo: tipoDe(nome) } : null;
+            if (!st.isFile()) return null;
+            const tipo = tipoDe(nome);
+            const a: Arquivo = { nome, tamanho: st.size, tipo };
+            if (tipo !== "outro") a.thumb = await existe(caminhoPreview(id, nome, "thumb"));
+            if (tipo === "video") a.mp4 = await existe(caminhoPreview(id, nome, "mp4"));
+            return a;
           }),
         )
       )

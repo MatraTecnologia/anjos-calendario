@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { connection } from "next/server";
 import { POSTS } from "@/data/posts";
 import { listarMaterial } from "@/lib/material";
+import { agendarFaltantes } from "@/lib/preview";
 import CalendarioApp from "./components/CalendarioApp";
 
 export default function Page() {
@@ -45,5 +46,6 @@ export default function Page() {
 async function CalendarioComMaterial() {
   await connection();
   const material = await listarMaterial();
+  agendarFaltantes(material); // gera em segundo plano as prévias que ainda faltam
   return <CalendarioApp posts={POSTS} materialInicial={material} />;
 }

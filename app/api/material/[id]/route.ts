@@ -1,6 +1,7 @@
 import { promises as fs } from "node:fs";
 import path from "node:path";
 import { caminhoSeguro, tipoDe } from "@/lib/material";
+import { agendar } from "@/lib/preview";
 
 type Ctx = { params: Promise<{ id: string }> };
 
@@ -25,7 +26,9 @@ export async function POST(request: Request, { params }: Ctx) {
     const alvo = caminhoSeguro(id, nome);
     if (!alvo) continue;
     await fs.writeFile(alvo, Buffer.from(await arq.arrayBuffer()));
-    salvos.push({ nome, tamanho: arq.size, tipo: tipoDe(nome) });
+    const tipo = tipoDe(nome);
+    salvos.push({ nome, tamanho: arq.size, tipo });
+    if (tipo !== "outro") agendar(id, nome, tipo === "video");
   }
   return Response.json({ salvos });
 }

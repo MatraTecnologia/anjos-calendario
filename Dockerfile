@@ -14,6 +14,8 @@ COPY . .
 RUN npm run build
 
 FROM node:24-alpine AS runner
+# ffmpeg gera miniaturas e prévias .mp4 que tocam em qualquer celular
+RUN apk add --no-cache ffmpeg
 WORKDIR /app
 ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 PORT=3456 HOSTNAME=0.0.0.0
 COPY --from=build --chown=node:node /app/.next/standalone ./

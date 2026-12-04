@@ -36,8 +36,18 @@ const dataDe = (s: string) => {
   return new Date(y, m - 1, d);
 };
 const kb = (n: number) => (n > 1048576 ? `${(n / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round(n / 1024))} KB`);
-const urlArquivo = (id: string, nome: string, download = false) =>
-  `/api/material/${id}/${encodeURIComponent(nome)}${download ? "?download=1" : ""}`;
+const urlArquivo = (id: string, nome: string, op: { download?: boolean; v?: "thumb" | "mp4" } = {}) =>
+  `/api/material/${id}/${encodeURIComponent(nome)}${op.download ? "?download=1" : op.v ? `?v=${op.v}` : ""}`;
+
+/** Imagem leve para miniaturas: a .jpg gerada no servidor, ou a própria foto enquanto ela não existe */
+function srcMiniatura(id: string, a: Arquivo) {
+  if (a.thumb) return urlArquivo(id, a.nome, { v: "thumb" });
+  return a.tipo === "imagem" ? urlArquivo(id, a.nome) : null;
+}
+function capaDe(id: string, arqs: Arquivo[]) {
+  const a = arqs.find((x) => x.thumb) ?? arqs.find((x) => x.tipo === "imagem");
+  return a ? { src: srcMiniatura(id, a)!, video: a.tipo === "video" } : null;
+}
 
 function baixarTexto(nome: string, texto: string, tipo = "text/plain;charset=utf-8") {
   const blob = new Blob(["﻿" + texto], { type: tipo });
@@ -309,6 +319,27 @@ type ListaProps = {
   abrir: (id: string) => void;
 };
 
+function CapaChip({ id, arqs }: { id: string; arqs: Arquivo[] }) {
+  const capa = capaDe(id, arqs);
+  if (!capa) return null;
+  return (
+    <span className="chip-capa">
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={capa.src} alt="" loading="lazy" />
+      {capa.video && <i>▶</i>}
+    </span>
+  );
+}
+
+/** Celular: rola a agenda até hoje (ou o próximo dia com post) */
+function irParaHoje() {
+  const hoje = new Date();
+  const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  const dias = [...document.querySelectorAll<HTMLElement>(".ag-dia")];
+  const alvo = dias.find((el) => el.id.slice(4) >= iso(hoje)) ?? dias[dias.length - 1];
+  alvo?.scrollIntoView({ behavior: "smooth", block: "center" });
+}
+
 function Calendario({ posts, material, statusDe, abrir }: ListaProps) {
   const inicio = new Date(2026, 11, 1).getDay();
   const dias = 31;
@@ -321,6 +352,9 @@ function Calendario({ posts, material, statusDe, abrir }: ListaProps) {
           Dezembro <b>2026</b>
         </h2>
         <span className="cal-hint">Clique num post para abrir · ← → navegam entre posts</span>
+        <button className="btn btn-line btn-sm hoje-btn" onClick={irParaHoje}>
+          Hoje
+        </button>
       </div>
       <div className="grid">
         {DOW.map((d) => (
@@ -343,7 +377,8 @@ function Calendario({ posts, material, statusDe, abrir }: ListaProps) {
                 const pub = statusDe(p) === "Publicado";
                 const edit = statusDe(p) === "Em edição";
                 return (
-                  <button key={p.id} className={`chip ${pub ? "done" : ""} ${edit ? "edit" : ""} ${p.origem === "Agência" ? "ag" : ""}`} style={{ background: COR[p.formato] }} onClick={() => abrir(p.id)} title={`Origem: ${p.origem}`}>
+                  <button key={p.id} className={`chip ${pub ? "done" : ""} ${edit ? "edit" : ""} ${p.origem === "Agência" ? "ag" : ""}`} style={{ background: COR[p.formato] }} onClick={() => abrir(p.id)} title={`${p.tema} · ${p.origem} · ${statusDe(p)}`}>
+                    <CapaChip id={p.id} arqs={material[p.id] ?? []} />
                     <small>
                       <span>
                         {p.formato} · {p.origem === "Agência" ? "AG" : "FR"}
@@ -377,7 +412,7 @@ function Agenda({ posts, material, statusDe, abrir }: ListaProps) {
       {dias.map((dia) => {
         const d = dataDe(dia);
         return (
-          <div key={dia} className={`ag-dia ${d.toDateString() === hoje ? "today" : ""}`}>
+          <div key={dia} id={`dia-${dia}`} className={`ag-dia ${d.toDateString() === hoje ? "today" : ""}`}>
             <div className="ag-data">
               <b>{d.getDate()}</b>
               <span>{DOW[d.getDay()]}</span>
@@ -389,7 +424,8 @@ function Agenda({ posts, material, statusDe, abrir }: ListaProps) {
                 .map((p) => {
                   const st = statusDe(p);
                   return (
-                    <button key={p.id} className={`chip ${st === "Publicado" ? "done" : ""} ${st === "Em edição" ? "edit" : ""} ${p.origem === "Agência" ? "ag" : ""}`} style={{ background: COR[p.formato] }} onClick={() => abrir(p.id)}>
+                    <button key={p.id} className={`chip ag-chip ${st === "Publicado" ? "done" : ""} ${st === "Em edição" ? "edit" : ""} ${p.origem === "Agência" ? "ag" : ""}`} style={{ background: COR[p.formato] }} onClick={() => abrir(p.id)}>
+                      <CapaChip id={p.id} arqs={material[p.id] ?? []} />
                       <small>
                         <span>
                           {p.formato} · {p.origem === "Agência" ? "AG" : "FR"}
@@ -419,7 +455,7 @@ function Lista({ posts, material, statusDe, abrir }: ListaProps) {
       {posts.map((p) => {
         const d = dataDe(p.data);
         const arqs = material[p.id] ?? [];
-        const capa = arqs.find((a) => a.tipo === "imagem") ?? arqs.find((a) => a.tipo === "video");
+        const capa = capaDe(p.id, arqs);
         const st = statusDe(p);
         return (
           <button className="card" key={p.id} style={{ borderLeftColor: COR[p.formato] }} onClick={() => abrir(p.id)}>
@@ -428,13 +464,14 @@ function Lista({ posts, material, statusDe, abrir }: ListaProps) {
               <span>{DOW[d.getDay()]}</span>
             </div>
             <div className="thumb">
-              {capa?.tipo === "imagem" ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={urlArquivo(p.id, capa.nome)} alt="" loading="lazy" />
-              ) : capa?.tipo === "video" ? (
-                <video src={urlArquivo(p.id, capa.nome)} muted preload="metadata" />
+              {capa ? (
+                <>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={capa.src} alt="" loading="lazy" />
+                  {capa.video && <i className="thumb-play">▶</i>}
+                </>
               ) : (
-                <span>sem material</span>
+                <span>{arqs.length ? "📎" : "sem material"}</span>
               )}
             </div>
             <div>
@@ -529,6 +566,12 @@ function Painel({ post: p, status, arquivos, temAnterior, temProximo, anterior, 
             </div>
           </div>
           <h3>{p.tema}</h3>
+          <div className="panel-tags">
+            <span className="tag" style={{ background: COR[p.formato], color: "#fff" }}>{p.formato}</span>
+            <span className={`tag ${p.origem === "Agência" ? "orig-ag" : "orig-fr"}`}>{p.origem}</span>
+            <span className={`status st-${STATUS.indexOf(status)}`}>{status}</span>
+            <span className="tag tag-dark">{p.rede}</span>
+          </div>
         </div>
 
         <div className="panel-body">
@@ -538,6 +581,9 @@ function Painel({ post: p, status, arquivos, temAnterior, temProximo, anterior, 
               <span>Este conteúdo ainda não está pronto para postar{arquivos.length === 0 ? " — o material será anexado quando a edição terminar" : ""}.</span>
             </div>
           )}
+          {/* MATERIAL */}
+          <Material pasta={p.id} titulo="Material do post" arquivos={arquivos} setArquivos={setArquivos} avisar={avisar} />
+
           {/* LEGENDA */}
           {!completa ? (
             <section>
@@ -583,9 +629,6 @@ function Painel({ post: p, status, arquivos, temAnterior, temProximo, anterior, 
             </div>
           </section>
           )}
-
-          {/* MATERIAL */}
-          <Material pasta={p.id} titulo="Material do post" arquivos={arquivos} setArquivos={setArquivos} avisar={avisar} />
 
           {/* POSTAR */}
           <section>
@@ -692,8 +735,11 @@ type MaterialProps = {
 function Material({ pasta, titulo, arquivos, setArquivos, avisar }: MaterialProps) {
   const [over, setOver] = useState(false);
   const [enviando, setEnviando] = useState(false);
+  const [sel, setSel] = useState(0);
   const input = useRef<HTMLInputElement>(null);
   const total = arquivos.reduce((s, a) => s + a.tamanho, 0);
+  const idx = Math.min(sel, Math.max(0, arquivos.length - 1));
+  const atual = arquivos[idx];
 
   async function enviar(files: FileList | File[]) {
     const lista = Array.from(files);
@@ -730,53 +776,59 @@ function Material({ pasta, titulo, arquivos, setArquivos, avisar }: MaterialProp
           {titulo} ({arquivos.length}
           {total > 0 && ` · ${kb(total)}`})
         </h4>
-        <a className="btn btn-gold btn-sm" href={`/api/material/${pasta}/kit`} onClick={() => avisar("Preparando o .zip — o download começa em instantes")}>
-          ⬇ Baixar tudo (.zip)
-        </a>
+        {arquivos.length > 0 && (
+          <a className="btn btn-gold btn-sm" href={`/api/material/${pasta}/kit`} onClick={() => avisar("Preparando o .zip — o download começa em instantes")}>
+            ⬇ Baixar tudo (.zip)
+          </a>
+        )}
       </div>
-      {arquivos.length > 0 ? (
-        <div className="files">
-          {arquivos.map((a) => {
-            const ext = a.nome.split(".").pop()?.toLowerCase();
-            return (
-              <div className="file" key={a.nome}>
-                <div className="pv">
-                  {a.tipo === "imagem" ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img src={urlArquivo(pasta, a.nome)} alt={a.nome} loading="lazy" />
-                  ) : a.tipo === "video" ? (
-                    <video src={urlArquivo(pasta, a.nome)} controls muted preload="metadata">
-                      Prévia indisponível — baixe o arquivo
-                    </video>
-                  ) : (
-                    <span>📄 .{ext}</span>
-                  )}
-                </div>
-                <div className="nm">
-                  {a.nome}
-                  <small>
-                    {kb(a.tamanho)}
-                    {ext === "mov" && " · .mov pode não ter prévia no navegador"}
-                  </small>
-                </div>
-                <div className="fa">
-                  <a href={urlArquivo(pasta, a.nome, true)} download={a.nome}>
-                    ⬇ Baixar
-                  </a>
-                  <a href={urlArquivo(pasta, a.nome)} target="_blank" rel="noreferrer">
-                    Abrir
-                  </a>
-                  <button className="del" onClick={() => excluir(a)} aria-label={`Excluir ${a.nome}`}>
-                    ✕
+
+      {atual ? (
+        <>
+          <Visor key={atual.nome} pasta={pasta} a={atual} />
+          <div className="visor-info">
+            <div className="visor-nome">
+              <b>{atual.nome}</b>
+              <small>
+                {atual.tipo === "video" ? "Vídeo" : atual.tipo === "imagem" ? "Foto" : "Arquivo"} · {kb(atual.tamanho)}
+                {arquivos.length > 1 && ` · ${idx + 1} de ${arquivos.length}`}
+              </small>
+            </div>
+            <div className="visor-acoes">
+              <a className="btn btn-navy btn-sm" href={urlArquivo(pasta, atual.nome, { download: true })} download={atual.nome}>
+                ⬇ Baixar original
+              </a>
+              <a className="btn btn-line btn-sm" href={urlArquivo(pasta, atual.nome)} target="_blank" rel="noreferrer">
+                Abrir ↗
+              </a>
+              <button className="btn btn-line btn-sm del" onClick={() => excluir(atual)} aria-label={`Excluir ${atual.nome}`}>
+                🗑
+              </button>
+            </div>
+          </div>
+          {arquivos.length > 1 && (
+            <div className="tira" role="listbox" aria-label="Arquivos">
+              {arquivos.map((a, i) => {
+                const src = srcMiniatura(pasta, a);
+                return (
+                  <button key={a.nome} className={i === idx ? "on" : ""} onClick={() => setSel(i)} title={a.nome} role="option" aria-selected={i === idx}>
+                    {src ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img src={src} alt="" loading="lazy" />
+                    ) : (
+                      <span>{a.tipo === "video" ? "🎬" : "📄"}</span>
+                    )}
+                    {a.tipo === "video" && <i>▶</i>}
                   </button>
-                </div>
-              </div>
-            );
-          })}
-        </div>
+                );
+              })}
+            </div>
+          )}
+        </>
       ) : (
         <p className="empty">Nenhum material nesta pasta ainda.</p>
       )}
+
       <div
         className={`drop ${over ? "over" : ""}`}
         style={{ marginTop: 12 }}
@@ -793,16 +845,63 @@ function Material({ pasta, titulo, arquivos, setArquivos, avisar }: MaterialProp
         }}
       >
         {enviando ? (
-          "Enviando…"
+          "Enviando… (vídeos grandes podem levar alguns minutos)"
         ) : (
           <>
-            <b>Arraste arquivos aqui</b> ou clique para adicionar
-            <br />
-            <small>Ficam salvos em material/{pasta}</small>
+            <b>＋ Adicionar arquivos</b> — toque ou arraste aqui
           </>
         )}
         <input ref={input} type="file" multiple hidden accept="image/*,video/*,.pdf,.psd,.zip,.docx" onChange={(e) => e.target.files && enviar(e.target.files)} />
       </div>
     </section>
+  );
+}
+
+/** Mostra a foto ou toca o vídeo. Vídeos usam a prévia .mp4 leve quando ela já foi gerada. */
+function Visor({ pasta, a }: { pasta: string; a: Arquivo }) {
+  const [falhou, setFalhou] = useState(false);
+  const ext = a.nome.split(".").pop()?.toLowerCase();
+  if (a.tipo === "imagem") {
+    return (
+      <div className="visor">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={urlArquivo(pasta, a.nome)} alt={a.nome} />
+      </div>
+    );
+  }
+  if (a.tipo === "video") {
+    const poster = a.thumb ? urlArquivo(pasta, a.nome, { v: "thumb" }) : undefined;
+    return (
+      <div className="visor">
+        {falhou ? (
+          <div className="visor-erro">
+            {poster && (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={poster} alt="" />
+            )}
+            <p>
+              <b>Este vídeo (.{ext}) não toca direto no navegador.</b>
+              <br />
+              {a.mp4 ? "Tente abrir em outra aba ou baixe o original." : "A versão para celular está sendo preparada no servidor — recarregue a página em alguns minutos, ou baixe o original."}
+            </p>
+          </div>
+        ) : (
+          <video
+            src={urlArquivo(pasta, a.nome, a.mp4 ? { v: "mp4" } : {})}
+            poster={poster}
+            controls
+            playsInline
+            preload="metadata"
+            onError={() => setFalhou(true)}
+          />
+        )}
+        {!a.mp4 && !falhou && ext !== "mp4" && <span className="visor-aviso">Original · versão leve em preparo</span>}
+      </div>
+    );
+  }
+  return (
+    <div className="visor visor-doc">
+      <span>📄 .{ext}</span>
+    </div>
   );
 }

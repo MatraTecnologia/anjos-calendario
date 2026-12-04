@@ -154,7 +154,7 @@ export default function CalendarioApp({ posts, materialInicial }: { posts: Post[
     <>
       <header className="hero">
         <div className="top">
-          <div style={{ flex: 1, minWidth: 300 }}>
+          <div className="hero-main">
             <div className="eyebrow">Marketing · Redes sociais</div>
             <h1>
               Calendário de <span>postagens</span>
@@ -184,7 +184,7 @@ export default function CalendarioApp({ posts, materialInicial }: { posts: Post[
               <i style={{ width: `${(publicados / posts.length) * 100}%` }} />
             </div>
           </div>
-          <div style={{ display: "flex", gap: 8, flexWrap: "wrap", flex: "0 1 440px", justifyContent: "flex-end" }}>
+          <div className="hero-actions">
             <button className="btn btn-gold" onClick={exportarLegendas}>
               ⬇ Todas as legendas
             </button>
@@ -241,7 +241,7 @@ export default function CalendarioApp({ posts, materialInicial }: { posts: Post[
             <option value="sem">Falta material</option>
           </select>
           <span className="spacer" />
-          <span style={{ fontSize: 13, color: "var(--muted)" }}>
+          <span className="bar-count">
             {filtrados.length} de {posts.length} posts
           </span>
         </div>
@@ -320,7 +320,7 @@ function Calendario({ posts, material, statusDe, abrir }: ListaProps) {
         <h2>
           Dezembro <b>2026</b>
         </h2>
-        <span>Clique num post para abrir · ← → navegam entre posts</span>
+        <span className="cal-hint">Clique num post para abrir · ← → navegam entre posts</span>
       </div>
       <div className="grid">
         {DOW.map((d) => (
@@ -362,7 +362,53 @@ function Calendario({ posts, material, statusDe, abrir }: ListaProps) {
           );
         })}
       </div>
+      <Agenda posts={posts} material={material} statusDe={statusDe} abrir={abrir} />
     </section>
+  );
+}
+
+/** Celular: o mês vira uma agenda dia a dia (a grade de 7 colunas não cabe na tela). */
+function Agenda({ posts, material, statusDe, abrir }: ListaProps) {
+  const hoje = new Date().toDateString();
+  const dias = [...new Set(posts.map((p) => p.data))].sort();
+  if (!dias.length) return <p className="empty agenda" style={{ padding: 16 }}>Nenhum post com esses filtros.</p>;
+  return (
+    <div className="agenda">
+      {dias.map((dia) => {
+        const d = dataDe(dia);
+        return (
+          <div key={dia} className={`ag-dia ${d.toDateString() === hoje ? "today" : ""}`}>
+            <div className="ag-data">
+              <b>{d.getDate()}</b>
+              <span>{DOW[d.getDay()]}</span>
+              {ESPECIAIS[d.getDate()] && <em>★ {ESPECIAIS[d.getDate()]}</em>}
+            </div>
+            <div className="ag-posts">
+              {posts
+                .filter((p) => p.data === dia)
+                .map((p) => {
+                  const st = statusDe(p);
+                  return (
+                    <button key={p.id} className={`chip ${st === "Publicado" ? "done" : ""} ${st === "Em edição" ? "edit" : ""} ${p.origem === "Agência" ? "ag" : ""}`} style={{ background: COR[p.formato] }} onClick={() => abrir(p.id)}>
+                      <small>
+                        <span>
+                          {p.formato} · {p.origem === "Agência" ? "AG" : "FR"}
+                        </span>
+                        <span>
+                          {(material[p.id]?.length ?? 0) > 0 && "📎"}
+                          {st === "Publicado" && "✓"}
+                        </span>
+                      </small>
+                      {st === "Em edição" && <span className="edit-flag">✎ Em edição</span>}
+                      <span className="t">{p.tema}</span>
+                    </button>
+                  );
+                })}
+            </div>
+          </div>
+        );
+      })}
+    </div>
   );
 }
 

@@ -341,8 +341,9 @@ function Calendario({ posts, material, statusDe, abrir }: ListaProps) {
               </div>
               {doDia.map((p) => {
                 const pub = statusDe(p) === "Publicado";
+                const edit = statusDe(p) === "Em edição";
                 return (
-                  <button key={p.id} className={`chip ${pub ? "done" : ""} ${p.origem === "Agência" ? "ag" : ""}`} style={{ background: COR[p.formato] }} onClick={() => abrir(p.id)} title={`Origem: ${p.origem}`}>
+                  <button key={p.id} className={`chip ${pub ? "done" : ""} ${edit ? "edit" : ""} ${p.origem === "Agência" ? "ag" : ""}`} style={{ background: COR[p.formato] }} onClick={() => abrir(p.id)} title={`Origem: ${p.origem}`}>
                     <small>
                       <span>
                         {p.formato} · {p.origem === "Agência" ? "AG" : "FR"}
@@ -352,6 +353,7 @@ function Calendario({ posts, material, statusDe, abrir }: ListaProps) {
                         {pub && "✓"}
                       </span>
                     </small>
+                    {edit && <span className="edit-flag">✎ Em edição</span>}
                     <span className="t">{p.tema}</span>
                   </button>
                 );
@@ -484,6 +486,12 @@ function Painel({ post: p, status, arquivos, temAnterior, temProximo, anterior, 
         </div>
 
         <div className="panel-body">
+          {status === "Em edição" && (
+            <div className="edit-banner">
+              <b>✎ EM EDIÇÃO</b>
+              <span>Este conteúdo ainda não está pronto para postar{arquivos.length === 0 ? " — o material será anexado quando a edição terminar" : ""}.</span>
+            </div>
+          )}
           {/* LEGENDA */}
           {!completa ? (
             <section>

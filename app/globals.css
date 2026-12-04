@@ -197,3 +197,10 @@ footer.site-footer { text-align: center; color: rgba(255,255,255,.8); font-size:
   .card .status { grid-column: 2; justify-self: start; }
   .meta { grid-template-columns: 1fr; }
 }
+
+/* Em edição: destaque claro */
+.st-0 { background: #fde2dc; color: #a1301a; font-weight: 700; }
+.chip.edit { background-image: repeating-linear-gradient(135deg, rgba(255,255,255,.18) 0 6px, transparent 6px 12px); outline: 2px dashed #fff; outline-offset: -4px; }
+.edit-flag { display: inline-block; margin: 3px 0 2px; font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: .5px; background: #fff; color: #a1301a; border-radius: 3px; padding: 1px 5px; }
+.edit-banner { display: flex; flex-direction: column; gap: 4px; background: #fde2dc; border: 2px dashed #c2452b; color: #7a2412; border-radius: 8px; padding: 12px 14px; margin-bottom: 16px; font-size: 13px; }
+.edit-banner b { font-size: 14px; letter-spacing: .5px; }

@@ -1,0 +1,9 @@
+services:
+  calendario:
+    build: .
+    image: anjos-calendario
+    ports:
+      - "3456:3456"
+    volumes:
+      - ./material:/app/material
+    restart: unless-stopped

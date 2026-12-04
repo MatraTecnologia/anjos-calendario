@@ -40,7 +40,6 @@ FOTO
 type Base = Omit<Post, "gancho" | "hashtags" | "cta" | "rede" | "origem"> & Partial<Pick<Post, "hashtags" | "cta" | "rede">>;
 
 const LE_CREUSET = "Campanha Anjos & Le Creuset";
-const PRODUTOS = "Downloads\\PRODUTOS EDITADOS-20261204T172518Z-1-001\\PRODUTOS EDITADOS";
 
 const BASE: Base[] = [
   {
@@ -85,7 +84,7 @@ Renove o conforto do seu lar, tire seus projetos do papel e prepare seu lar para
     legenda: `Chegou a época de receber quem você ama, e o sofá é o centro desse encontro. 🎄
 Separamos três opções: o sofá elétrico em couro natural, o sofá orgânico com almofadas soltas e o Amabile, retrátil e reclinável para a família toda se jogar.
 Conforto e beleza para o seu Natal estão na Anjos.`,
-    obs: "Legenda é sugestão. Vídeo (47s, apresentadora): Downloads\\anjos video 2 crr..mp4 (material não copiado para o calendário).",
+    obs: "Legenda é sugestão. Vídeo editado (47s, apresentadora) anexado.",
   },
   {
     id: "2026-12-07-dicas-para-dormir-bem",
@@ -101,7 +100,7 @@ Renove seu conforto com a Anjos e, na compra de um colchão da Linha Ouro ou Dia
     tema: "Sofá Amabile",
     legenda: `Macio no toque, elegante no olhar. ✨
 O Sofá Amabile foi pensado para quem quer receber bem e relaxar ainda melhor.`,
-    obs: `Legenda é sugestão. Vídeo: ${PRODUTOS}\\copy_6AF2BBA3-3982-4281-89CD-B464A65C7E47.mov (material não copiado para o calendário).`,
+    obs: `Legenda é sugestão. Vídeo editado anexado.`,
   },
   {
     id: "2026-12-09-transicao-mesas-de-cabeceira",
@@ -117,7 +116,7 @@ Descubra as mesas de cabeceira Anjos e encontre o equilíbrio perfeito entre des
     tema: "Tour pela loja Anjos (apresentador)",
     legenda: `Vem conhecer de perto os nossos lançamentos! ✨
 Colchões que unem tecnologia e acabamento impecável, sofás pensados para cada forma de relaxar. Tudo esperando por você na loja Anjos.`,
-    obs: "Legenda é sugestão. Vídeo a ser editado pela equipe a partir dos 43 cortes brutos (~6 min no total): apresentador falando para a câmera + takes dos colchões Biancco, Riviera e Bali e dos sofás Amabile e Linea. Cortes em: Downloads\\ANJOS DEZEMBRO-20261204T170316Z-1-001\\ANJOS DEZEMBRO (material não copiado para o calendário).",
+    obs: "EM EDIÇÃO — o vídeo ainda não está pronto, por isso não há material anexado. A equipe está montando o vídeo a partir dos cortes brutos (apresentador + colchões Biancco, Riviera e Bali e sofás Amabile e Linea). Quando ficar pronto, anexe o vídeo aqui e mude o status. Legenda é sugestão.",
   },
   {
     id: "2026-12-11-sala-de-natal-anjos",
@@ -139,7 +138,7 @@ Colchões que unem tecnologia e acabamento impecável, sofás pensados para cada
     tema: "Colchão Biancco (Cama Sofia)",
     legenda: `Conforto que você sente desde o primeiro toque. 🌙
 O Colchão Biancco une maciez e sustentação para noites de sono mais tranquilas.`,
-    obs: `Legenda é sugestão. Vídeo: ${PRODUTOS}\\copy_CB649DCB-4F5B-48F0-9247-21F3D24249F1.mov (material não copiado para o calendário).`,
+    obs: `Legenda é sugestão. Vídeo editado anexado.`,
   },
   {
     id: "2026-12-14-tendencias-para-2027",
@@ -173,7 +172,7 @@ Para quem aprecia qualidade e conforto em cada detalhe.`,
     legenda: `Quer dormir melhor ainda este ano? 🌙
 Separamos opções de colchões para o quarto do casal, o quarto de visitas ou o dos filhos: conforto, suporte e ótimo custo-benefício.
 Chame nossa equipe e encontre o colchão ideal antes do Natal.`,
-    obs: "Legenda é sugestão. Vídeo (1min43, apresentadora): Downloads\\ANJOS 2 CRR.mp4 (material não copiado para o calendário). Fala de 4 modelos; os nomes que entendi no áudio foram Suavità, Admirable e Benvenuti — conferir a grafia antes de citar na legenda. CTA do vídeo: \"clique no link e chame nossa equipe\".",
+    obs: "Legenda é sugestão. Vídeo editado (1min43, apresentadora) anexado. Fala de 4 modelos; os nomes que entendi no áudio foram Suavità, Admirable e Benvenuti — conferir a grafia antes de citar na legenda. CTA do vídeo: \"clique no link e chame nossa equipe\".",
   },
   {
     id: "2026-12-18-poltrona-rivoli",
@@ -198,7 +197,7 @@ Uma collab pensada para quem valoriza qualidade, conforto no dia a dia.`,
     tema: "Sofá Linea (vídeo na loja)",
     legenda: `Formato ilha, encosto que se move com um toque e muito espaço para relaxar. ✨
 Venha sentir o Sofá Linea de perto na loja Anjos.`,
-    obs: `Legenda é sugestão. Vídeo: ${PRODUTOS}\\copy_F6C0C31C-8D5F-491D-9CE0-7D8CE84A5D6D.mov (material não copiado para o calendário). Atenção: já existe outro post do Sofá Linea em 30/12.`,
+    obs: `Legenda é sugestão. Vídeo editado anexado. Atenção: já existe outro post do Sofá Linea em 30/12.`,
   },
   {
     id: "2026-12-21-poltrona-ninguem-resiste",
@@ -214,7 +213,7 @@ Venha sentir o Sofá Linea de perto na loja Anjos.`,
     legenda: `O Natal também é sobre o que acontece quando as luzes se apagam: o descanso de quem você ama. 🎄✨
 Na compra de um colchão ou sofá da Linha Diamante, você ganha uma caneca personalizada By Anjos & Le Creuset.
 Porque o conforto está nas grandes escolhas e também nos pequenos prazeres do dia a dia.`,
-    obs: "Legenda é sugestão, baseada na narração. Vídeo (1min18): Downloads\\By Anjos & Lecrouset.mp4 (material não copiado para o calendário). A narração fala só em \"Linha Diamante\"; os outros posts citam Diamante ou Ouro — confirmar a regra da promoção.",
+    obs: "Legenda é sugestão, baseada na narração. Vídeo editado (1min18) anexado. A narração fala só em \"Linha Diamante\"; os outros posts citam Diamante ou Ouro — confirmar a regra da promoção.",
   },
   {
     id: "2026-12-23-carrossel-cama-cloud",
@@ -245,7 +244,7 @@ A poltrona Marbella combina tecnologia que facilita mobilidade e massagem, propo
     tema: "Cama Bali",
     legenda: `Linhas suaves, acabamento impecável e um convite ao descanso. ✨
 Conheça a Cama Bali e transforme seu quarto no lugar favorito da casa.`,
-    obs: `Legenda é sugestão. Vídeo: ${PRODUTOS}\\copy_F18B0738-E1BE-46BF-AA13-7294812825B5.mov (material não copiado para o calendário).`,
+    obs: `Legenda é sugestão. Vídeo editado anexado.`,
   },
   {
     id: "2026-12-28-desacelere",

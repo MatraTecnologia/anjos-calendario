@@ -94,7 +94,7 @@ const existe = (p: string) => fs.access(p).then(() => true, () => false);
 
 function ffmpeg(args: string[]) {
   return new Promise<void>((ok, falha) => {
-    const p = spawn(FFMPEG, ["-y", "-hide_banner", "-loglevel", "error", "-threads", "2", ...args], { stdio: ["ignore", "ignore", "pipe"] });
+    const p = spawn(/*turbopackIgnore: true*/ FFMPEG, /*turbopackIgnore: true*/ ["-y", "-hide_banner", "-loglevel", "error", "-threads", "2", ...args], { stdio: ["ignore", "ignore", "pipe"] });
     let erro = "";
     p.stderr.on("data", (d) => (erro = (erro + d).slice(-600)));
     p.on("error", (e) => {

@@ -12,7 +12,7 @@
 
 # testing
 /coverage
-
+/.omc/
 # next.js
 /.next/
 /out/
@@ -39,3 +39,8 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# material dos posts (fotos e videos) fica fora do git
+/material/**
+!/material/**/
+!/material/**/.gitkeep

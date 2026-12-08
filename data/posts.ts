@@ -44,21 +44,21 @@ const LE_CREUSET = "Campanha Anjos & Le Creuset";
 const BASE: Base[] = [
   {
     id: "2026-12-02-vt-le-creuset",
-    data: "2026-12-02", formato: "Reels", status: "Pronto", pilar: LE_CREUSET,
+    data: "2026-12-10", formato: "Reels", status: "Pronto", pilar: LE_CREUSET,
     tema: "VT Le Creuset",
     legenda: `A gente sabe que você gostou da caneca! 👀☕
 Com a Anjos e a Le Creuset, sua experiência fica ainda mais especial! Na compra de um colchão das linhas Diamante ou Ouro, ou de um sofá, ganhe uma caneca Le Creuset.
 Aproveite!`,
-    obs: "Material: versão REELS (vertical) e versão WIDE (horizontal).",
+    obs: "Realocado de 02/12 (não foi publicado). Material: versão REELS (vertical) e versão WIDE (horizontal).",
   },
   {
     id: "2026-12-03-carrossel-anjos-le-creuset",
-    data: "2026-12-03", formato: "Carrossel", status: "Pronto", pilar: LE_CREUSET,
+    data: "2026-12-11", formato: "Carrossel", status: "Pronto", pilar: LE_CREUSET,
     tema: "Anjos & Le Creuset para fãs de qualidade e conforto",
     legenda: `Anjos e Le Creuset se unem para transformar os pequenos momentos do dia em grandes experiências. ✨
 Na compra de um colchão da Linha Diamante, da Linha Ouro ou de um sofá Anjos, você ganha uma caneca Le Creuset.
 Renove seu conforto e celebre seus momentos com duas marcas que valorizam a qualidade em cada detalhe.`,
-    obs: "Ordem das lâminas pelo número do arquivo (01 é vídeo). A numeração pula 04 e 06 — conferir com a agência.",
+    obs: "Realocado de 03/12 (não foi publicado). Ordem das lâminas pelo número do arquivo (01 é vídeo). A numeração pula 04 e 06 — conferir com a agência.",
   },
   {
     id: "2026-12-04-mesa-de-centro-minha-sala-meu-cha",
@@ -88,11 +88,11 @@ Conforto e beleza para o seu Natal estão na Anjos.`,
   },
   {
     id: "2026-12-07-dicas-para-dormir-bem",
-    data: "2026-12-07", formato: "Reels", status: "Pronto", pilar: "Sono",
+    data: "2026-12-13", formato: "Reels", status: "Pronto", pilar: "Sono",
     tema: "Dicas para dormir bem",
     legenda: `Bons hábitos e o colchão certo fazem a diferença na qualidade do seu sono. 🌙
 Renove seu conforto com a Anjos e, na compra de um colchão da Linha Ouro ou Diamante, ganhe uma caneca Le Creuset para seus momentos de relaxamento.`,
-    obs: "Vídeo: \"Rituais para dormir\".",
+    obs: "Realocado de 07/12 (não foi publicado). Vídeo: \"Rituais para dormir\".",
   },
   {
     id: "2026-12-08-sofa-amabile",
